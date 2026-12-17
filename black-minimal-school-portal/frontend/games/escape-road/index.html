@@ -40,6 +40,14 @@
       codeUrl: buildUrl + "/7b28c6f059eabf99b5ee87d37b2df90c.wasm.unityweb",
       streamingAssetsUrl: " -->
 <img class="az" id="azlogo" src="az_logo.png"/>
+<script>
+/* Northstar low-power profile: reduce GPU fill-rate on low-end devices. */
+(function(){
+  var original = Number(window.devicePixelRatio) || 1;
+  var capped = Math.min(original, 0.8);
+  try { Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: function(){ return capped; } }); } catch (e) {}
+})();
+</script>
 <script type="text/javascript">
     const container = document.querySelector("#unity-container");
     const canvas = document.querySelector("#unity-canvas");
@@ -58,6 +66,7 @@
       companyName: "1games.io",
       productName: "Escape Road",
       productVersion: "2.0",
+      devicePixelRatio: 0.8,
     };
 
     

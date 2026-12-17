@@ -19,7 +19,15 @@
   100% {
     transform: translateX(0);
   }
-}</style><body dir="ltr"><script src="https://cdn.jsdelivr.net/gh/aKevbo/lumassets@39dcf72cfd3d38396758105fcd0a41ac651a0bc1/backrooms/TemplateData/UnityProgress.js"></script><script src="https://cdn.jsdelivr.net/gh/aKevbo/lumassets@39dcf72cfd3d38396758105fcd0a41ac651a0bc1/backrooms/Build/UnityLoader.js"></script><script>
+}</style><body dir="ltr"><script>
+/* Northstar low-power profile: reduce GPU fill-rate on low-end devices. */
+(function(){
+  var original = Number(window.devicePixelRatio) || 1;
+  var capped = Math.min(original, 0.8);
+  try { Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: function(){ return capped; } }); } catch (e) {}
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/gh/aKevbo/lumassets@39dcf72cfd3d38396758105fcd0a41ac651a0bc1/backrooms/TemplateData/UnityProgress.js"></script><script src="https://cdn.jsdelivr.net/gh/aKevbo/lumassets@39dcf72cfd3d38396758105fcd0a41ac651a0bc1/backrooms/Build/UnityLoader.js"></script><script>
       var gameInstance = UnityLoader.instantiate(
         "gameContainer",
         "https://cdn.jsdelivr.net/gh/aKevbo/lumassets@39dcf72cfd3d38396758105fcd0a41ac651a0bc1/backrooms/Build/WebGL.json",

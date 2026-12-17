@@ -12,6 +12,14 @@ New - Jon A Bellini 11/4/2024
 
 <base href="https://cdn.jsdelivr.net/gh/bubbls/youtube-playables@latest/crossy-road/"/>
 <!-- Load the YouTube Playables SDK as the first script -->
+<script>
+/* Northstar low-power profile: reduce GPU fill-rate on low-end devices. */
+(function(){
+  var original = Number(window.devicePixelRatio) || 1;
+  var capped = Math.min(original, 0.8);
+  try { Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: function(){ return capped; } }); } catch (e) {}
+})();
+</script>
 <script nonce="2KHli9LrFFijH2jCb5SkMw">
 if (!window.ytgame) {
   window.ytgame = {

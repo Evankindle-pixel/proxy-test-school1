@@ -9,6 +9,14 @@
         body,html{margin:0 auto;padding:0 auto;width:62vh;height:100%;overflow:hidden}#links2{position:absolute;right:0;bottom:0;padding:8px;list-style:none;background-color:#fff;border-top-left-radius:5px}#links2 ul{list-style-type:none;margin:0;padding:0}#links2 ul li{display:inline}#links2 ul li a{color:#000;display:inline-block;margin-right:10px;text-decoration:none}#links2 ul li a.visited{color:#000}#links2 ul li a:hover{opacity:.85}
 	</style>
 <link href="/" rel="canonical"/>
+<script>
+/* Northstar low-power profile: reduce GPU fill-rate on low-end devices. */
+(function(){
+  var original = Number(window.devicePixelRatio) || 1;
+  var capped = Math.min(original, 0.8);
+  try { Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: function(){ return capped; } }); } catch (e) {}
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/gh/a456pur/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7/games/bitlife/TemplateData/UnityProgress.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/a456pur/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7/games/bitlife/Build/UnityLoader.js"></script>
 <script>

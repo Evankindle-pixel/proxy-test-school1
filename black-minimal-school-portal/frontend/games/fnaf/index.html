@@ -22,6 +22,14 @@
 <div id="extract-bar" style="height: 10px; background: #10b981; width: 0%; transition: width 0.2s;"></div>
 </div>
 </div>
+<script>
+/* Northstar low-power profile: reduce GPU fill-rate on low-end devices. */
+(function(){
+  var original = Number(window.devicePixelRatio) || 1;
+  var capped = Math.min(original, 0.8);
+  try { Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: function(){ return capped; } }); } catch (e) {}
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="main.js"></script>
 </body>
