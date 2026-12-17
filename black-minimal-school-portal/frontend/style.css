@@ -40,3 +40,23 @@ h1{font-size:clamp(42px,7vw,76px);letter-spacing:-4px;line-height:1.02;margin:0 
 .resource-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:760px}.resource-grid a{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:20px;color:#e9edf4;text-decoration:none;font-size:14px;transition:.15s}
 footer{height:58px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#777f8d;font-size:10px;letter-spacing:1.5px}footer span{padding:0 8px}
 @media(max-width:700px){.topbar{height:auto;min-height:65px;align-items:flex-start;flex-direction:column;padding:14px 5%;gap:10px}nav{width:100%;overflow-x:auto}.nav-link{padding:8px 10px;white-space:nowrap}.page{padding:42px 0 60px}.hero{padding:35px 0}.home-grid{grid-template-columns:1fr}.game-layout{grid-template-columns:1fr}.game-list{display:grid;grid-template-columns:repeat(2,1fr)}.game-choice{padding:8px}.game-stage{padding:9px}.game-host{min-height:330px;padding:10px}.resource-grid{grid-template-columns:1fr}h1{letter-spacing:-2px}}
+
+/* Northstar embedded game player */
+.game-list{max-height:72vh;overflow-y:auto}
+.game-choice{width:100%;font:inherit}
+.game-choice>span:first-child{flex:0 0 30px}
+.game-choice>span:last-child{min-width:0}
+.game-choice strong{line-height:1.25}
+.game-choice small{line-height:1.25}
+.game-external{text-decoration:none;color:var(--text)}
+.game-toolbar-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.game-host{position:relative;min-height:500px;padding:0;overflow:hidden}
+.game-host iframe.northstar-game-frame{display:block;width:100%;height: min(72vh, 760px);min-height:500px;border:0;background:#08090c}
+.game-host:has(iframe){display:block}
+@media(max-width:700px){
+  .game-list{max-height:260px;overflow-y:auto}
+  .game-toolbar{align-items:flex-start}
+  .game-toolbar-actions{flex-direction:column}
+  .game-host{min-height:420px}
+  .game-host iframe.northstar-game-frame{height:65vh;min-height:420px}
+}

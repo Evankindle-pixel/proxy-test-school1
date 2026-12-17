@@ -16,18 +16,54 @@ document.getElementById("search-form").addEventListener("submit",e=>{
 
 const host=document.getElementById("game-host"), title=document.getElementById("game-title"), desc=document.getElementById("game-description"), help=document.getElementById("game-help");
 let currentGame="", cleanupGame=()=>{};
+const GAME_FILE_ORIGIN = "https://northstar-school-portal.s3.us-east-2.amazonaws.com";
+const embeddedGames = {
+  "fnaf": ["Five Nights at Freddy's","Horror / survival game.","Use the game controls. Allow a moment for the game assets to load.","games/fnaf/index.html"],
+  "escape-road": ["Escape Road","Driving and escape game.","Use the game's on-screen controls or keyboard. It may take a moment to load.","games/escape-road/index.html"],
+  "crossy-road": ["Crossy Road","Arcade crossing game.","Use the game's controls. It may take a moment to load.","games/crossy-road/index.html"],
+  "chat-bot-ai": ["Chat Bot AI","Interactive chat extra (not a game).","Do not enter personal information, passwords, or private details.","games/chat-bot-ai/index.html"],
+  "bitlife": ["BitLife","Life simulation game.","Allow the Unity game to finish loading. Performance depends on your device.","games/bitlife/index.html"],
+  "backrooms": ["Backrooms","Horror / exploration game.","Allow the Unity game to finish loading. Performance depends on your device.","games/backrooms/index.html"],
+  "1v1-lol": ["1v1.LoL","Online multiplayer game.","This game may contact its own multiplayer and account services.","games/1v1-lol/index.html"]
+};
 const gameInfo={
   "2048":["2048","Join matching numbers to reach 2048.","Use arrow keys or swipe to move tiles."],
   snake:["Snake","Collect the dots and avoid hitting the walls or yourself.","Use arrow keys or WASD. On mobile, use the direction buttons."],
   sudoku:["Sudoku","Fill each row, column, and 3×3 box with 1–9.","Select an empty square and enter a number. Check your solution when finished."],
   tetris:["Block Drop","Arrange falling blocks to clear complete rows.","Use ← → to move, ↑ to rotate, ↓ to drop. Space = hard drop."]
 };
-document.querySelectorAll(".game-choice").forEach(b=>b.addEventListener("click",()=>startGame(b.dataset.game)));
-document.getElementById("restart-game").addEventListener("click",()=>startGame(currentGame||"2048"));
+document.querySelectorAll(".game-choice[data-game]").forEach(b=>b.addEventListener("click",()=>startGame(b.dataset.game)));
+document.getElementById("restart-game").addEventListener("click",()=>{
+  if(embeddedGames[currentGame]) {
+    const frame=host.querySelector("iframe");
+    if(frame) frame.src=frame.src;
+  } else startGame(currentGame||"2048");
+});
+document.getElementById("fullscreen-game").addEventListener("click",()=>{
+  const target=host.querySelector("iframe") || host.firstElementChild;
+  if(target && target.requestFullscreen) target.requestFullscreen().catch(()=>{});
+});
 function startGame(name){
   cleanupGame();cleanupGame=()=>{};currentGame=name;
-  document.querySelectorAll(".game-choice").forEach(b=>b.classList.toggle("selected",b.dataset.game===name));
-  [title.textContent,desc.textContent,help.textContent]=gameInfo[name];host.innerHTML="";
+  document.querySelectorAll(".game-choice[data-game]").forEach(b=>b.classList.toggle("selected",b.dataset.game===name));
+  host.innerHTML="";
+  if(embeddedGames[name]){
+    const info=embeddedGames[name];
+    title.textContent=info[0];desc.textContent=info[1];help.textContent=info[2];
+    const frame=document.createElement("iframe");
+    frame.className="northstar-game-frame";
+    frame.title=info[0];
+    frame.src=GAME_FILE_ORIGIN+"/"+info[3];
+    frame.loading="eager";
+    frame.allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; accelerometer; gyroscope; picture-in-picture";
+    frame.setAttribute("allowfullscreen","");
+    // Sandboxed on a separate S3 REST origin from the Northstar website origin.
+    // This keeps game scripts away from the parent portal while allowing game storage.
+    frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads allow-presentation allow-modals");
+    host.append(frame);
+    return;
+  }
+  [title.textContent,desc.textContent,help.textContent]=gameInfo[name]; 
   if(name==="2048") init2048(); if(name==="snake") initSnake(); if(name==="sudoku") initSudoku(); if(name==="tetris") initTetris();
 }
 
