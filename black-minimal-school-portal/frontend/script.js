@@ -1,70 +1,221 @@
 const BACKEND_URL = "https://northstar-backend-cs3a.onrender.com";
-const pages = document.querySelectorAll(".page");
-function showPage(name){
-  pages.forEach(p=>p.classList.toggle("active-page",p.id===name));
-  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.classList.contains("nav-link")&&b.dataset.page===name));
-  if(name==="games" && !currentGame) startGame("2048");
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-document.querySelectorAll("[data-page]").forEach(el=>el.addEventListener("click",()=>showPage(el.dataset.page)));
-fetch(`${BACKEND_URL}/api/health`).catch(()=>{});
-
-document.getElementById("search-form").addEventListener("submit",e=>{
-  e.preventDefault();const q=document.getElementById("search-input").value.trim();
-  if(q) window.open("https://duckduckgo.com/?q="+encodeURIComponent(q),"_blank","noopener");
-});
-
-const host=document.getElementById("game-host"), title=document.getElementById("game-title"), desc=document.getElementById("game-description"), help=document.getElementById("game-help");
-let currentGame="", cleanupGame=()=>{};
 const GAME_FILE_ORIGIN = "https://northstar-school-portal.s3.us-east-2.amazonaws.com";
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const idle = window.requestIdleCallback ? f => requestIdleCallback(f, {timeout: 4000}) : f => setTimeout(f, 2000);
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }
+};
+
+/* ---------- Device check (used to default Lite mode on weak computers) ---------- */
+const conn = navigator.connection || {};
+const lowPowerDevice = !!(
+  (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+  (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
+  conn.saveData === true ||
+  /(^|-)2g$/.test(conn.effectiveType || "")
+);
+
+/* ---------- Page navigation ---------- */
+const pages = document.querySelectorAll(".page");
+let currentPage = "home";
+function showPage(name){
+  const leavingGames = currentPage === "games" && name !== "games";
+  currentPage = name;
+  pages.forEach(p => p.classList.toggle("active-page", p.id === name));
+  document.querySelectorAll("[data-page]").forEach(b => b.classList.toggle("active", b.classList.contains("nav-link") && b.dataset.page === name));
+  // Leaving the Games page fully stops the running game: frees memory, stops audio and
+  // removes the keyboard listeners that were blocking arrow-key scrolling on other pages.
+  if(leavingGames){ lastGame = currentGame || lastGame; stopGame(); }
+  if(name === "games"){ warmUp(); if(!currentGame) startGame(lastGame); }
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+document.querySelectorAll("[data-page]").forEach(el => el.addEventListener("click", () => showPage(el.dataset.page)));
+
+// Wake-up ping for the backend, deferred so it never competes with page load.
+idle(() => fetch(`${BACKEND_URL}/api/health`).catch(() => {}));
+
+document.getElementById("search-form").addEventListener("submit", e => {
+  e.preventDefault(); const q = document.getElementById("search-input").value.trim();
+  if(q) window.open("https://duckduckgo.com/?q=" + encodeURIComponent(q), "_blank", "noopener");
+});
+
+/* ---------- Game player ---------- */
+const host = $("game-host"), title = $("game-title"), desc = $("game-description"), help = $("game-help");
+const restartBtn = $("restart-game"), openTabBtn = $("open-tab"), liteBox = $("lite-mode"), perfNote = $("perf-note");
+let currentGame = "", lastGame = "2048", cleanupGame = () => {};
+
+// weight: light | medium | heavy. These are estimates, so change them to match how each game really runs.
 const embeddedGames = {
-  "fnaf": ["Five Nights at Freddy's","Horror / survival game.","Use the game controls. Allow a moment for the game assets to load.","games/fnaf/index.html"],
-  "escape-road": ["Escape Road","Driving and escape game.","Use the game's on-screen controls or keyboard. It may take a moment to load.","games/escape-road/index.html"],
-  "crossy-road": ["Crossy Road","Arcade crossing game.","Use the game's controls. It may take a moment to load.","games/crossy-road/index.html"],
-  "chat-bot-ai": ["Chat Bot AI","Interactive chat extra (not a game).","Do not enter personal information, passwords, or private details.","games/chat-bot-ai/index.html"],
-  "bitlife": ["BitLife","Life simulation game.","Allow the Unity game to finish loading. Performance depends on your device.","games/bitlife/index.html"],
-  "backrooms": ["Backrooms","Horror / exploration game.","Allow the Unity game to finish loading. Performance depends on your device.","games/backrooms/index.html"],
-  "1v1-lol": ["1v1.LoL","Online multiplayer game.","This game may contact its own multiplayer and account services.","games/1v1-lol/index.html"]
+  "fnaf":        {title: "Five Nights at Freddy's", desc: "Horror / survival game.", help: "Use the game controls. Allow a moment for the game assets to load.", path: "games/fnaf/index.html", weight: "medium"},
+  "escape-road": {title: "Escape Road", desc: "Driving and escape game.", help: "Use the game's on-screen controls or keyboard. It may take a moment to load.", path: "games/escape-road/index.html", weight: "heavy"},
+  "crossy-road": {title: "Crossy Road", desc: "Arcade crossing game.", help: "Use the game's controls. It may take a moment to load.", path: "games/crossy-road/index.html", weight: "medium"},
+  "chat-bot-ai": {title: "Chat Bot AI", desc: "Interactive chat extra (not a game).", help: "Do not enter personal information, passwords, or private details.", path: "games/chat-bot-ai/index.html", weight: "light"},
+  "bitlife":     {title: "BitLife", desc: "Life simulation game.", help: "Allow the Unity game to finish loading. Performance depends on your device.", path: "games/bitlife/index.html", weight: "heavy"},
+  "backrooms":   {title: "Backrooms", desc: "Horror / exploration game.", help: "Allow the Unity game to finish loading. Performance depends on your device.", path: "games/backrooms/index.html", weight: "heavy"},
+  "1v1-lol":     {title: "1v1.LoL", desc: "Online multiplayer game.", help: "This game may contact its own multiplayer and account services.", path: "games/1v1-lol/index.html", weight: "heavy"}
 };
-const gameInfo={
-  "2048":["2048","Join matching numbers to reach 2048.","Use arrow keys or swipe to move tiles."],
-  snake:["Snake","Collect the dots and avoid hitting the walls or yourself.","Use arrow keys or WASD. On mobile, use the direction buttons."],
-  sudoku:["Sudoku","Fill each row, column, and 3×3 box with 1–9.","Select an empty square and enter a number. Check your solution when finished."],
-  tetris:["Block Drop","Arrange falling blocks to clear complete rows.","Use ← → to move, ↑ to rotate, ↓ to drop. Space = hard drop."]
+const gameInfo = {
+  "2048":  ["2048", "Join matching numbers to reach 2048.", "Use arrow keys or swipe to move tiles."],
+  snake:   ["Snake", "Collect the dots and avoid hitting the walls or yourself.", "Use arrow keys or WASD. On mobile, use the direction buttons."],
+  sudoku:  ["Sudoku", "Fill each row, column, and 3×3 box with 1–9.", "Select an empty square and enter a number. Check your solution when finished."],
+  tetris:  ["Block Drop", "Arrange falling blocks to clear complete rows.", "Use ← → to move, ↑ to rotate, ↓ to drop. Space = hard drop."]
 };
-document.querySelectorAll(".game-choice[data-game]").forEach(b=>b.addEventListener("click",()=>startGame(b.dataset.game)));
-document.getElementById("restart-game").addEventListener("click",()=>{
-  if(embeddedGames[currentGame]) {
-    const frame=host.querySelector("iframe");
-    if(frame) frame.src=frame.src;
-  } else startGame(currentGame||"2048");
+const WEIGHT_LABEL = {light: "Light", medium: "Medium", heavy: "Heavy"};
+const WEIGHT_TEXT = {
+  light:  "Light: should run fine on most computers.",
+  medium: "Medium: may take a little while to load.",
+  heavy:  "Heavy: large download. Close other tabs first, and turn on Lite mode if it stutters."
+};
+
+// Tag each game in the list with how demanding it is.
+document.querySelectorAll(".game-choice[data-game]").forEach(b => {
+  const w = (embeddedGames[b.dataset.game] || {}).weight || "light";
+  b.dataset.weight = w;
+  const tag = document.createElement("em");
+  tag.className = "weight-tag " + w;
+  tag.textContent = WEIGHT_LABEL[w];
+  const strong = b.querySelector("strong");
+  if(strong) strong.append(tag);
+  b.addEventListener("click", () => startGame(b.dataset.game));
 });
-document.getElementById("fullscreen-game").addEventListener("click",()=>{
-  const target=host.querySelector("iframe") || host.firstElementChild;
-  if(target && target.requestFullscreen) target.requestFullscreen().catch(()=>{});
+
+/* Connect to the game server as soon as the Games page opens, so the first request is faster. */
+let warmed = false;
+function warmUp(){
+  if(warmed) return; warmed = true;
+  const l = document.createElement("link");
+  l.rel = "preconnect"; l.href = GAME_FILE_ORIGIN;
+  document.head.append(l);
+}
+
+/* Lite mode: renders games at a lower resolution and scales them up. It is much easier on weak graphics
+   hardware. On by default for computers that look low-powered, and the choice is remembered. */
+const savedLite = store.get("northstar-lite");
+let lite = savedLite === null ? lowPowerDevice : savedLite === "1";
+liteBox.checked = lite;
+if(savedLite === null && lowPowerDevice){
+  perfNote.textContent = "This computer looks a little low on power, so Lite mode is on to help games run smoother. You can turn it off any time.";
+  perfNote.hidden = false;
+}
+liteBox.addEventListener("change", () => {
+  lite = liteBox.checked;
+  store.set("northstar-lite", lite ? "1" : "0");
+  perfNote.hidden = true;
+  const stage = host.querySelector(".frame-stage");
+  if(stage) stage.classList.toggle("lite", lite);
 });
+
+restartBtn.addEventListener("click", () => {
+  if(!currentGame) return;
+  if(embeddedGames[currentGame]) loadFrame(currentGame);
+  else startGame(currentGame);
+});
+openTabBtn.addEventListener("click", () => { if(embeddedGames[currentGame]) openInTab(currentGame); });
+$("fullscreen-game").addEventListener("click", () => {
+  const target = host.querySelector(".frame-stage") || (host.querySelector(".play-card") ? null : host.firstElementChild);
+  if(!target) return;
+  const req = target.requestFullscreen || target.webkitRequestFullscreen;
+  if(req){ const r = req.call(target); if(r && r.catch) r.catch(() => {}); }
+});
+
+function openInTab(name){
+  window.open(GAME_FILE_ORIGIN + "/" + embeddedGames[name].path, "_blank", "noopener");
+}
+
+/* Fully release whatever is running (iframe, timers, key listeners). */
+function releaseFrame(){
+  cleanupGame(); cleanupGame = () => {};
+  const frame = host.querySelector("iframe");
+  if(frame){ frame.src = "about:blank"; frame.remove(); } // about:blank first so the browser frees the game's memory right away
+  host.textContent = "";
+  host.classList.remove("has-frame");
+}
+function stopGame(){ releaseFrame(); currentGame = ""; }
+
 function startGame(name){
-  cleanupGame();cleanupGame=()=>{};currentGame=name;
-  document.querySelectorAll(".game-choice[data-game]").forEach(b=>b.classList.toggle("selected",b.dataset.game===name));
-  host.innerHTML="";
-  if(embeddedGames[name]){
-    const info=embeddedGames[name];
-    title.textContent=info[0];desc.textContent=info[1];help.textContent=info[2];
-    const frame=document.createElement("iframe");
-    frame.className="northstar-game-frame";
-    frame.title=info[0];
-    frame.src=GAME_FILE_ORIGIN+"/"+info[3];
-    frame.loading="eager";
-    frame.allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; accelerometer; gyroscope; picture-in-picture";
-    frame.setAttribute("allowfullscreen","");
-    // Sandboxed on a separate S3 REST origin from the Northstar website origin.
-    // This keeps game scripts away from the parent portal while allowing game storage.
-    frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads allow-presentation allow-modals");
-    host.append(frame);
+  stopGame();
+  currentGame = name; lastGame = name;
+  document.querySelectorAll(".game-choice[data-game]").forEach(b => b.classList.toggle("selected", b.dataset.game === name));
+  const g = embeddedGames[name];
+  restartBtn.textContent = g ? "Reload" : "New game";
+  openTabBtn.hidden = !g;
+  if(g){
+    title.textContent = g.title; desc.textContent = g.desc; help.textContent = g.help;
+    showPlayCard(name);   // nothing is downloaded until the player presses Play
     return;
   }
-  [title.textContent,desc.textContent,help.textContent]=gameInfo[name]; 
-  if(name==="2048") init2048(); if(name==="snake") initSnake(); if(name==="sudoku") initSudoku(); if(name==="tetris") initTetris();
+  [title.textContent, desc.textContent, help.textContent] = gameInfo[name];
+  if(name === "2048") init2048(); if(name === "snake") initSnake(); if(name === "sudoku") initSudoku(); if(name === "tetris") initTetris();
+}
+
+/* Shown instead of the game until the player presses Play, so picking a game never starts a big download. */
+function showPlayCard(name){
+  const g = embeddedGames[name];
+  const card = document.createElement("div"); card.className = "play-card";
+  const h = document.createElement("strong"); h.textContent = g.title;
+  const p = document.createElement("p"); p.textContent = WEIGHT_TEXT[g.weight];
+  card.append(h, p);
+  if(g.weight === "heavy" && lowPowerDevice && !lite){
+    const tip = document.createElement("p"); tip.className = "play-tip";
+    tip.textContent = "This computer looks low on memory. Turn on Lite mode (top right) before playing.";
+    card.append(tip);
+  }
+  const row = document.createElement("div"); row.className = "play-actions";
+  const play = document.createElement("button"); play.className = "primary-button"; play.textContent = "▶ Play"; play.onclick = () => loadFrame(name);
+  const tab = document.createElement("button"); tab.className = "secondary-button"; tab.textContent = "Open in full tab ↗"; tab.onclick = () => openInTab(name);
+  row.append(play, tab); card.append(row);
+  host.append(card);
+}
+
+function loadFrame(name){
+  const g = embeddedGames[name];
+  releaseFrame();
+  host.classList.add("has-frame");
+
+  const stage = document.createElement("div");
+  stage.className = "frame-stage" + (lite ? " lite" : "");
+
+  const frame = document.createElement("iframe");
+  frame.className = "northstar-game-frame";
+  frame.title = g.title;
+  frame.allow = "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; accelerometer; gyroscope; picture-in-picture";
+  frame.setAttribute("allowfullscreen", "");
+  // Sandboxed on a separate S3 REST origin from the Northstar website origin.
+  // This keeps game scripts away from the parent portal while allowing game storage.
+  frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads allow-presentation allow-modals");
+
+  // Loading screen with a timer, plus escape hatches if it takes long.
+  const overlay = document.createElement("div"); overlay.className = "load-overlay";
+  const spin = document.createElement("div"); spin.className = "spinner";
+  const msg = document.createElement("div"); msg.textContent = `Loading ${g.title}…`;
+  const slow = document.createElement("div"); slow.className = "load-slow";
+  const slowText = document.createElement("span");
+  slowText.textContent = "Still loading. Heavy games can take a minute or more on slower computers. Closing other tabs and turning on Lite mode can help.";
+  const slowBtns = document.createElement("div");
+  const showAnyway = document.createElement("button"); showAnyway.className = "secondary-button"; showAnyway.textContent = "Show game anyway";
+  const reload = document.createElement("button"); reload.className = "secondary-button"; reload.textContent = "Reload";
+  slowBtns.append(showAnyway, reload); slow.append(slowText, slowBtns);
+  overlay.append(spin, msg, slow);
+
+  let secs = 0;
+  const timer = setInterval(() => {
+    secs++;
+    msg.textContent = `Loading ${g.title}… ${secs}s`;
+    if(secs === 8) slow.classList.add("show");
+  }, 1000);
+  const done = () => { clearInterval(timer); overlay.remove(); };
+  cleanupGame = () => clearInterval(timer);
+
+  frame.addEventListener("load", () => { done(); try { frame.focus(); } catch(e) {} });
+  showAnyway.onclick = done;
+  reload.onclick = () => loadFrame(name);
+
+  frame.src = GAME_FILE_ORIGIN + "/" + g.path;   // set before attaching so only the real page load fires "load"
+  stage.append(frame, overlay);
+  host.append(stage);
 }
 
 /* 2048 */
@@ -123,4 +274,3 @@ function initTetris(){
   function loop(t=0){let dt=t-last;last=t;drop+=dt;if(drop>550&&!dead){if(!collide(piece.x,piece.y+1,piece.shape))piece.y++;else merge();drop=0}draw();if(!dead)raf=requestAnimationFrame(loop)}
   window.addEventListener("keydown",key);spawn();draw();raf=requestAnimationFrame(loop);cleanupGame=()=>{cancelAnimationFrame(raf);window.removeEventListener("keydown",key)};
 }
-startGame("2048");
