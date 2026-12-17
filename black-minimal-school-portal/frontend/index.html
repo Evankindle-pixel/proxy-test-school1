@@ -8,72 +8,91 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#"><span class="brand-mark">N</span><span>NORTHSTAR</span></a>
-      <div class="side-label">WORKSPACE</div>
-      <nav>
-        <a class="nav-link active" href="#home"><span>⌂</span> Home</a>
-        <a class="nav-link" href="#resources"><span>▦</span> Resources</a>
-        <a class="nav-link" href="#games"><span>◇</span> Games</a>
-        <a class="nav-link" href="#about"><span>ⓘ</span> About</a>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="status-dot"></div>
-        <span>Portal online</span>
-      </div>
-    </aside>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#home"><span class="brand-mark">N</span><span>NORTHSTAR</span></a>
+    <div class="side-label">WORKSPACE</div>
+    <nav>
+      <a class="nav-link active" href="#home" data-page="home"><span>⌂</span> Home</a>
+      <a class="nav-link" href="#search" data-page="search"><span>⌕</span> Search</a>
+      <a class="nav-link" href="#games" data-page="games"><span>◇</span> Games</a>
+      <a class="nav-link" href="#resources" data-page="resources"><span>▦</span> Resources</a>
+      <a class="nav-link" href="#about" data-page="about"><span>ⓘ</span> About</a>
+    </nav>
+    <div class="sidebar-bottom"><span class="status-dot"></span><span>Portal online</span></div>
+  </aside>
 
-    <main class="main-content" id="home">
-      <header class="topbar">
-        <div class="eyebrow">STUDENT WORKSPACE</div>
-        <div class="topbar-right"><span class="live-dot"></span> PERSONAL PORTAL</div>
-      </header>
+  <main class="main-content">
+    <header class="topbar">
+      <div class="eyebrow">STUDENT WORKSPACE</div>
+      <div class="topbar-right"><span class="live-dot"></span> PERSONAL PORTAL</div>
+    </header>
 
+    <section class="page active-page" id="home">
       <section class="hero">
         <div class="hero-kicker">YOUR SPACE. YOUR TOOLS.</div>
         <h1>Everything you need.<br><span>In one place.</span></h1>
-        <p>A clean starting point for your favorite learning tools, useful links, and downtime.</p>
-        <a class="primary-button" href="#resources">Explore resources <span>↗</span></a>
-        <div class="hero-orbit orbit-one"></div>
-        <div class="hero-orbit orbit-two"></div>
+        <p>A clean starting point for web search, learning resources, and downtime.</p>
+        <a class="primary-button" href="#search">Start searching <span>↗</span></a>
+        <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
       </section>
-
-      <section class="section" id="resources">
-        <div class="section-heading">
-          <div><div class="eyebrow">QUICK ACCESS</div><h2>Your resources</h2></div>
-          <span class="section-count">01 / 02</span>
+      <section class="section">
+        <div class="section-heading"><div><div class="eyebrow">QUICK ACCESS</div><h2>Explore Northstar</h2></div></div>
+        <div class="feature-grid">
+          <a class="feature-card" href="#search"><span class="feature-icon">⌕</span><h3>Web search</h3><p>Search the web with DuckDuckGo.</p><span class="arrow">↗</span></a>
+          <a class="feature-card" href="#games"><span class="feature-icon">◇</span><h3>Games</h3><p>Open browser games and puzzles.</p><span class="arrow">↗</span></a>
+          <a class="feature-card" href="#resources"><span class="feature-icon">▦</span><h3>Resources</h3><p>Get to useful learning tools.</p><span class="arrow">↗</span></a>
         </div>
+      </section>
+    </section>
+
+    <section class="page" id="search">
+      <div class="page-intro"><div class="eyebrow">DISCOVER</div><h1>Search the web<span>.</span></h1><p>Search the web using DuckDuckGo. Results open in a new browser tab.</p></div>
+      <form class="search-form" id="search-form">
+        <span class="search-symbol">⌕</span>
+        <input id="search-input" type="search" placeholder="Search anything..." autocomplete="off" aria-label="Search the web" required>
+        <button type="submit">Search <span>↗</span></button>
+      </form>
+      <div class="search-note">Search powered by DuckDuckGo · Opens results on DuckDuckGo</div>
+      <div class="section search-shortcuts">
+        <div class="section-heading"><div><div class="eyebrow">POPULAR DESTINATIONS</div><h2>Quick links</h2></div></div>
         <div class="resource-grid">
-          <a class="resource-card" href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer">
-            <div class="card-icon">G</div><div><h3>Google Classroom</h3><p>Classes and assignments</p></div><span class="arrow">↗</span>
-          </a>
-          <a class="resource-card" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer">
-            <div class="card-icon">D</div><div><h3>Google Drive</h3><p>Files and documents</p></div><span class="arrow">↗</span>
-          </a>
-          <a class="resource-card" href="https://www.khanacademy.org/" target="_blank" rel="noopener noreferrer">
-            <div class="card-icon">K</div><div><h3>Khan Academy</h3><p>Practice and learning</p></div><span class="arrow">↗</span>
-          </a>
-          <a class="resource-card" href="https://www.desmos.com/" target="_blank" rel="noopener noreferrer">
-            <div class="card-icon">∿</div><div><h3>Desmos</h3><p>Graphing calculator</p></div><span class="arrow">↗</span>
-          </a>
+          <a class="resource-card" href="https://www.wikipedia.org/" target="_blank" rel="noopener noreferrer"><div class="card-icon">W</div><div><h3>Wikipedia</h3><p>General reference</p></div><span class="arrow">↗</span></a>
+          <a class="resource-card" href="https://www.khanacademy.org/" target="_blank" rel="noopener noreferrer"><div class="card-icon">K</div><div><h3>Khan Academy</h3><p>Learning and practice</p></div><span class="arrow">↗</span></a>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="section" id="games">
-        <div class="section-heading">
-          <div><div class="eyebrow">TAKE A BREAK</div><h2>Games</h2></div>
-          <span class="section-count">02 / 02</span>
-        </div>
-        <div class="game-panel">
-          <div><div class="game-symbol">✳</div><h3>Break-time collection</h3><p>Add links to browser games you are allowed to access.</p></div>
-          <span class="coming-soon">ADD YOUR LINKS</span>
-        </div>
-      </section>
+    <section class="page" id="games">
+      <div class="page-intro"><div class="eyebrow">TAKE A BREAK</div><h1>Games<span>.</span></h1><p>Browser games and puzzles. Availability depends on the network and each site's rules.</p></div>
+      <div class="toolbar"><input id="game-filter" type="search" placeholder="Filter games..." aria-label="Filter games"></div>
+      <div class="game-grid" id="game-grid">
+        <a class="game-card" data-name="chess strategy board" href="https://www.chess.com/play/computer" target="_blank" rel="noopener noreferrer"><div class="game-art art-one">♟</div><div class="game-meta"><div><h3>Chess</h3><p>Strategy · Board</p></div><span>↗</span></div></a>
+        <a class="game-card" data-name="lichess chess strategy" href="https://lichess.org/" target="_blank" rel="noopener noreferrer"><div class="game-art art-two">♞</div><div class="game-meta"><div><h3>Lichess</h3><p>Strategy · Board</p></div><span>↗</span></div></a>
+        <a class="game-card" data-name="sudoku puzzle numbers" href="https://sudoku.com/" target="_blank" rel="noopener noreferrer"><div class="game-art art-three">9</div><div class="game-meta"><div><h3>Sudoku</h3><p>Puzzle · Numbers</p></div><span>↗</span></div></a>
+        <a class="game-card" data-name="geoguessr geography exploration" href="https://www.geoguessr.com/" target="_blank" rel="noopener noreferrer"><div class="game-art art-four">◎</div><div class="game-meta"><div><h3>GeoGuessr</h3><p>Geography · Exploration</p></div><span>↗</span></div></a>
+      </div>
+      <p class="empty-state" id="empty-games" hidden>No matching games found.</p>
+    </section>
 
-      <footer id="about"><span>NORTHSTAR PORTAL</span><span>Use resources in accordance with your school's rules.</span></footer>
-    </main>
-  </div>
-  <script src="script.js"></script>
+    <section class="page" id="resources">
+      <div class="page-intro"><div class="eyebrow">STUDY</div><h1>Resources<span>.</span></h1><p>Shortcuts to commonly used learning tools.</p></div>
+      <div class="resource-grid">
+        <a class="resource-card" href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer"><div class="card-icon">G</div><div><h3>Google Classroom</h3><p>Classes and assignments</p></div><span class="arrow">↗</span></a>
+        <a class="resource-card" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer"><div class="card-icon">D</div><div><h3>Google Drive</h3><p>Files and documents</p></div><span class="arrow">↗</span></a>
+        <a class="resource-card" href="https://www.khanacademy.org/" target="_blank" rel="noopener noreferrer"><div class="card-icon">K</div><div><h3>Khan Academy</h3><p>Practice and learning</p></div><span class="arrow">↗</span></a>
+        <a class="resource-card" href="https://www.desmos.com/" target="_blank" rel="noopener noreferrer"><div class="card-icon">∿</div><div><h3>Desmos</h3><p>Graphing calculator</p></div><span class="arrow">↗</span></a>
+      </div>
+    </section>
+
+    <section class="page" id="about">
+      <div class="page-intro"><div class="eyebrow">ABOUT</div><h1>Northstar<span>.</span></h1><p>A personal student portal for organizing useful links and tools.</p></div>
+      <div class="info-panel"><h3>About this portal</h3><p>Northstar provides shortcuts to external search, learning resources, and browser games. External sites open directly in a new tab. Northstar does not proxy or relay their content.</p></div>
+    </section>
+
+    <footer><span>NORTHSTAR PORTAL</span><span>Use websites in accordance with your school's rules.</span></footer>
+  </main>
+</div>
+<script src="script.js"></script>
 </body>
 </html>
